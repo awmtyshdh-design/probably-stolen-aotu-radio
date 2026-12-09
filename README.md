@@ -64,9 +64,9 @@ Either of these would let the mod ship without `native`:
    This is not specific to this mod — any future mod that plays online audio needs it.
 
 2. **An exception path for `native` scoped to audio decoding.**
-   The surface is small and auditable: four imports (reader creation on URL, media type
-   creation, `ReadSample`, seek), no filesystem, no network, no process control.
-   Source is right here in `src/MfAudio.cs` (≈500 lines).
+   The surface is small and auditable: four imports (`MFStartup`, `MFCreateSourceReaderFromURL`,
+   `MFCreateMediaType`, reader `ReadSample` / `SetCurrentPosition`), no filesystem, no network,
+   no process control. Source is right here in `src/MfAudio.cs` (≈500 lines).
 
 Happy to reshape the code around whatever interface you prefer, and to write the tests and docs.
 
@@ -82,7 +82,7 @@ src/RadioWindow.cs   CustomUI window: show picker grid, episode list, player bar
 src/RadioPlayer.cs   playback state machine, seek, resume persistence
 src/MfAudio.cs       Media Foundation source reader → PCM ring buffer  (native)
 src/RadioSync.cs     runtime episode sync over UnityWebRequest + coroutines
-src/CoverCache.cs    embedded cover textures
+src/CoverCache.cs    embedded 320×320 cover textures
 src/MiniJson.cs      small JSON reader (JsonUtility cannot parse this payload)
 ```
 
@@ -115,3 +115,9 @@ embedded snapshot if you want a compilable tree.
 ```
 
 No other capability is triggered by the code.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE). Read it, question it, reuse it.
