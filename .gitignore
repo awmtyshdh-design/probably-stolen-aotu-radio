@@ -1,0 +1,7 @@
+# build output
+build/
+data/
+*.dll
+*.exe
+*.pcm
+install-watch.log
