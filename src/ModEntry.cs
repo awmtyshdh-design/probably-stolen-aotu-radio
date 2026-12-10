@@ -1,10 +1,9 @@
 using System;
-using System.Collections;
 using UnityEngine;
 
 namespace AotuRadio
 {
-    /// <summary>模组入口：读节目表、拉起播放器与每帧 ticker、注册快捷键与 F9 调试按钮。</summary>
+    /// <summary>模组入口：读节目表、拉起播放器与每帧 ticker、注册快捷键与调试项。</summary>
     public class AotuRadioMod : IMod
     {
         public const string ModId = "aotu_radio";
@@ -54,25 +53,6 @@ namespace AotuRadio
             {
                 Log.Error("初始化失败: " + e);
             }
-
-            try
-            {
-                if (ModHelper.ModDataFileExists(ModId, SelfTestFlag))
-                    Log.Log("自检: flag 存在（等 Ticker 第一帧启动）");
-            }
-            catch (Exception) { }
-        }
-
-        /// <summary>由 Ticker 第一帧调用（此时 mod 已登记，ModHelper 才可用）。</summary>
-        internal void MaybeSelfTest()
-        {
-            try
-            {
-                if (!ModHelper.ModDataFileExists(ModId, SelfTestFlag)) return;
-                Log.Log("自检: 发现 flag，启动");
-                ModHelper.StartCoroutine(ModId, SelfTest());
-            }
-            catch (Exception e) { Log.Warning("自检启动失败: " + e.Message); }
         }
 
         /// <summary>由 Ticker 第一帧调用：ModData 里如果有同步缓存，优先用它（比 DLL 内嵌快照新）。</summary>
@@ -138,62 +118,6 @@ namespace AotuRadio
                 Log.Warning("续播失败: " + e.Message);
                 return false;
             }
-        }
-
-        // ---------------------------------------------------------------- 自检（仅在 ModData 里放了 selftest.flag 时触发）
-        const string SelfTestFlag = "selftest.flag";
-
-        IEnumerator SelfTest()
-        {
-            Log.Log("自检: 开始");
-            yield return new WaitForSeconds(2f);
-
-            yield return TestKind("m4a");
-            yield return new WaitForSeconds(1f);
-            yield return TestKind("mp3");
-
-            Player.StopPlay();
-            try { ModHelper.DeleteModDataFile(ModId, SelfTestFlag); } catch { }
-            Log.Log("自检: 结束");
-        }
-
-        IEnumerator TestKind(string kind)
-        {
-            Station st = null;
-            int idx = -1;
-            if (Library != null && Library.stations != null)
-            {
-                foreach (Station s in Library.stations)
-                {
-                    if (s == null || s.episodes == null) continue;
-                    for (int i = 0; i < s.episodes.Length; i++)
-                    {
-                        if (s.episodes[i] != null && s.episodes[i].f == kind) { st = s; idx = i; break; }
-                    }
-                    if (st != null) break;
-                }
-            }
-            if (st == null) { Log.Error("自检: 没有 " + kind + " 节目，跳过"); yield break; }
-
-            Log.Log("自检[" + kind + "]: 播 " + st.episodes[idx].t.Substring(0, Math.Min(18, st.episodes[idx].t.Length)) + "…");
-            float t0 = Time.realtimeSinceStartup;
-            Player.Play(st, idx);
-
-            while (Time.realtimeSinceStartup - t0 < 25f
-                   && Player.State != RadioPlayer.Stage.Playing
-                   && Player.State != RadioPlayer.Stage.Failed)
-            {
-                yield return null;
-            }
-
-            Log.Log("自检[" + kind + "]: 状态=" + Player.State + " 用时=" + (Time.realtimeSinceStartup - t0).ToString("F2")
-                + "s 位置=" + Player.Position.ToString("F1") + " 缓冲=" + Player.BufferedSeconds.ToString("F1")
-                + " 错误=" + Player.Error + " mf=" + Player.MfError);
-
-            yield return new WaitForSeconds(8f);
-
-            Log.Log("自检[" + kind + "]: 8 秒后 状态=" + Player.State + " 位置=" + Player.Position.ToString("F1")
-                + " 缓冲=" + Player.BufferedSeconds.ToString("F1") + " 欠载=" + Player.Underruns);
         }
 
         public void OnDisable()
@@ -281,11 +205,6 @@ namespace AotuRadio
         internal void SaveVolume(float v)
         {
             PlayerPrefs.SetFloat(PrefVolume, v);
-        }
-
-        internal void SaveCache(bool on)
-        {
-            PlayerPrefs.SetInt(PrefCache, on ? 1 : 0);
         }
     }
 }
