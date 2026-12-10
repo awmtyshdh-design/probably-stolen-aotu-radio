@@ -3,7 +3,7 @@
   <ID>aotu_radio</ID>
   <Name>深空电台：可能是凹凸宇宙</Name>
   <Author>AWMTYSHDH</Author>
-  <ModVersion>0.8.8</ModVersion>
+  <ModVersion>0.9.1</ModVersion>
   <Description>把凹凸宇宙的 8 个公开电台（1300+ 期）接进游戏：独立电台窗口，默认 F7 开关；封面选节目、按标题搜索分页、在线流式播放；可在游戏内刷新节目表、关掉再开自动续播。</Description>
   <GameVersions>
     <Version>0.46</Version>
@@ -14,6 +14,5 @@
   </Assemblies>
   <Capabilities>
     <Capability>network</Capability>
-    <Capability>native</Capability>
   </Capabilities>
 </Manifest>
