@@ -5,7 +5,7 @@ using UnityEngine;
 namespace AotuRadio
 {
     /// <summary>
-    /// 节目封面。封面图已经按 c_<id>.png 编进 DLL 资源，运行时解码成 Sprite 并缓存，
+    /// 节目封面。像素风封面已经按 c_<id>.png 编进 DLL 资源，运行时解码成 Sprite 并缓存，
     /// 不再联网、也不再需要磁盘缓存。
     /// </summary>
     public static class CoverCache

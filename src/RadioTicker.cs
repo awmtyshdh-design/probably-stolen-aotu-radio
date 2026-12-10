@@ -42,10 +42,9 @@ namespace AotuRadio
                 RadioWindow.Refresh(m);
             }
 
-            if (!selfTestChecked)
+            if (!startupDone)
             {
-                selfTestChecked = true;
-                m.MaybeSelfTest();
+                startupDone = true;
                 m.MaybeLoadCache();
                 m.MaybeSyncOnce();
             }
@@ -54,7 +53,7 @@ namespace AotuRadio
             if (RadioSync.Pump(m)) RadioWindow.RequestRebuild();
         }
 
-        bool selfTestChecked;
+        bool startupDone;
 
         /// <summary>在输入框里打字时不要抢按键。</summary>
         static bool IsTyping()
