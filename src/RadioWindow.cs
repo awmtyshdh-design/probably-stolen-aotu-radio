@@ -434,139 +434,9 @@ namespace AotuRadio
             UpdateHighlight(mod);
         }
 
-        /// <summary>按钮宽度=文字宽度，尾部补空格把行撑满窗口，字就自然从左边起排。</summary>
-        static string PadRow(string s)
-        {
-            if (string.IsNullOrEmpty(s)) return s;
-            float w = 0f;
-            for (int i = 0; i < s.Length; i++) w += s[i] < 128 ? 0.55f : 1f;
-            int pad = (int)((58f - w) / 0.46f);
-            if (pad <= 0) return s;
-            return s + new string(' ', pad);
-        }
-
         static string RowId(int index) { return "row_" + index; }
 
         static string RowTextId(int index) { return "rowtxt_" + index; }
-
-        /// <summary>给行面板补一块可见底色（面板本身没有图，白色 Image 叠一层半透明即可）。</summary>
-        static void StyleRow(CustomUIElement el)
-        {
-            if (el == null || el.root == null) return;
-            try
-            {
-                var img = el.image;
-                if (img == null)
-                {
-                    img = el.root.GetComponent<UnityEngine.UI.Image>();
-                    if (img == null) img = el.root.AddComponent<UnityEngine.UI.Image>();
-                    el.image = img;
-                }
-                if (img != null)
-                {
-                    img.raycastTarget = true;
-                    img.color = ColorRowBg;
-                }
-            }
-            catch { }
-        }
-
-        /// <summary>把标签搬进行面板里铺满（面板不会自动收子元素，得手动设锚点），这样文字压在底色上、行高自定义。</summary>
-        static void AttachIntoRow(CustomUIElement row, CustomUIElement label)
-        {
-            if (row == null || row.root == null || label == null || label.text == null) return;
-            try
-            {
-                var rt = label.text.rectTransform;
-                rt.SetParent(row.root.transform, false);
-                rt.anchorMin = new Vector2(0f, 0f);
-                rt.anchorMax = new Vector2(1f, 1f);
-                rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.offsetMin = new Vector2(12f, 0f);
-                rt.offsetMax = new Vector2(-12f, 0f);
-
-                label.text.enableWordWrapping = false;
-                label.text.overflowMode = TextOverflowModes.Ellipsis;
-                label.text.alignment = TextAlignmentOptions.Left;
-            }
-            catch { }
-        }
-
-        /// <summary>标签默认不裁字，会把整行撑出窗口；这里固定宽度 + 省略号。</summary>
-        static void FitLabel(CustomUIElement el, float width)
-        {
-            if (el == null || el.text == null) return;
-            try
-            {
-                el.text.enableWordWrapping = false;
-                el.text.overflowMode = TextOverflowModes.Ellipsis;
-                el.text.alignment = TextAlignmentOptions.Left;
-                el.text.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-            }
-            catch { }
-        }
-
-        /// <summary>把窗口摆到父画布正中：量一次四角算出偏差，按方向修正一次，方向错了就翻号。</summary>
-        static void PlaceCentered(CustomUIWindow w, float wu, float hu)
-        {
-            var rt = w.Rect;
-            var prt = rt != null && rt.parent != null ? rt.parent as RectTransform : null;
-            if (rt == null || prt == null) return;
-
-            float s = rt.lossyScale.x;
-            if (s <= 0f) s = 1f;
-
-            var c = new Vector3[4];
-            var pc = new Vector3[4];
-            rt.GetWorldCorners(c);
-            prt.GetWorldCorners(pc);
-
-            // 画布(1920x1080)比真实视口大，按父画布居中会被推出屏幕，所以对着「屏幕」居中
-            float wpx = c[3].x - c[0].x;
-            float hpx = c[1].y - c[0].y;
-            if (wpx <= 1f || hpx <= 1f) { wpx = wu * s; hpx = hu * s; }
-            float targetLeft = (Screen.width - wpx) * 0.5f;
-            float targetTop = (Screen.height + hpx) * 0.5f;   // 世界坐标原点在左下
-
-            Vector2 pos = rt.anchoredPosition;
-            float dx = (c[0].x - targetLeft) / s;
-            float dy = (c[1].y - targetTop) / s;
-            float err1 = Math.Abs(c[0].x - targetLeft) + Math.Abs(c[1].y - targetTop);
-
-            rt.anchoredPosition = new Vector2(pos.x + dx, pos.y + dy);
-            rt.GetWorldCorners(c);
-            float err2 = Math.Abs(c[0].x - targetLeft) + Math.Abs(c[1].y - targetTop);
-
-            if (err2 > err1) rt.anchoredPosition = new Vector2(pos.x - dx, pos.y - dy);
-        }
-
-        /// <summary>面板不是按钮，自己给它挂一个 Button 才能点。CustomUIElement.button 是公开字段，直接塞进去。</summary>
-        static void MakeClickable(CustomUIElement el, Action onClick)
-        {
-            if (el == null || onClick == null) return;
-            try
-            {
-                if (el.button == null && el.root != null)
-                {
-                    var btn = el.root.GetComponent<UnityEngine.UI.Button>();
-                    if (btn == null) btn = el.root.AddComponent<UnityEngine.UI.Button>();
-                    if (btn.targetGraphic == null)
-                    {
-                        UnityEngine.UI.Graphic g = el.image != null
-                            ? (UnityEngine.UI.Graphic)el.image
-                            : el.root.GetComponent<UnityEngine.UI.Graphic>();
-                        if (g != null)
-                        {
-                            g.raycastTarget = true;
-                            btn.targetGraphic = g;
-                        }
-                    }
-                    el.button = btn;
-                }
-                el.OnClick(onClick);
-            }
-            catch { }
-        }
 
         /// <summary>把「正在播的那一期」在列表里标出来：前面加 ▶、文字变绿、底色压绿。</summary>
         static void UpdateHighlight(AotuRadioMod mod)
@@ -675,7 +545,6 @@ namespace AotuRadio
         static readonly Color ColorLabel = new Color(0.78f, 0.78f, 0.78f);
         static readonly Color ColorPlain = new Color(0.02f, 0.02f, 0.02f);   // 普通行：近黑，压在米色按钮上才看得清
         static readonly Color ColorRowOn = new Color(0.16f, 0.42f, 0.22f);
-        static readonly Color ColorRowBg = new Color(0.93f, 0.90f, 0.84f, 0.92f);   // 行底色：米白，半透明压住背景
 
         static List<int> FilteredIndexes(Station station)
         {
@@ -699,15 +568,6 @@ namespace AotuRadio
         {
             string title = Trim(ep.t, 60);
             return title + "   " + ShortDate(ep.d);
-        }
-
-        /// <summary>粗估文字宽度：全角按 1、半角按 0.5，用来算补多少空格。</summary>
-        static float TextWidth(string s)
-        {
-            if (string.IsNullOrEmpty(s)) return 0f;
-            float w = 0f;
-            for (int i = 0; i < s.Length; i++) w += s[i] < 128 ? 0.5f : 1f;
-            return w;
         }
 
         /// <summary>列表里只留 月-日，省地方。</summary>
